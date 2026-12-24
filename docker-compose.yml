@@ -1,0 +1,18 @@
+services:
+  flowdeck:
+    build: .
+    container_name: flowdeck
+    restart: unless-stopped
+    ports:
+      - "3800:3800"
+    environment:
+      - PORT=3800
+      - DESKFLOW_DATA=/app/data
+      - DESKFLOW_PASSWORD=${DESKFLOW_PASSWORD:-}
+      - DESKFLOW_WEBHOOK_TOKEN=${DESKFLOW_WEBHOOK_TOKEN:-}
+      - PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://localhost:3800}
+      - DESKFLOW_HEALTH_CHECK=${DESKFLOW_HEALTH_CHECK:-1}
+    volumes:
+      - ./data:/app/data
+      # Optional: mount SSH keys (read-only) to monitor remote servers in Device Status widget
+      # - ~/.ssh:/root/.ssh:ro

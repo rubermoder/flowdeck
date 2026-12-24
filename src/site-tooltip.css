@@ -1,0 +1,5 @@
+.site-tooltip{position:fixed;inset:auto;margin:0;z-index:1200;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);padding:8px 13px;border:0;border-radius:999px;background:#171717;color:#fff;font:500 12px/1.4 Arial,"PingFang SC",sans-serif;box-shadow:0 6px 22px #0002;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-tooltip::backdrop{background:transparent;pointer-events:none}
+
+/* Dialog-owned overlays stay hidden; shared editor icon hints use the root tooltip. */
+:is(dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"],[popover]:not(#site-tooltip)) [role="tooltip"]{display:none!important}

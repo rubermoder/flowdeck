@@ -1,0 +1,92 @@
+/* Shared confirmation and content surfaces; full-screen layouts retain their geometry. */
+:root{--dialog-panel:#fff;--dialog-ink:#171717;--dialog-muted:#737373;--dialog-primary:#0967f0;--dialog-primary-hover:#0059da;--dialog-secondary-hover:#e5e5e5;--dialog-danger-hover:#f3d4d1;--dialog-primary-ink:#fff;--dialog-secondary:#f1f1f1;--dialog-danger:#df3030;--dialog-danger-bg:#f9e5e3;--dialog-backdrop:#0003;--dialog-shadow:0 16px 64px #0000001a;--dialog-radius:24px}
+:root[data-appearance=dark],[data-dialog-appearance=dark]{--dialog-panel:#242424;--dialog-ink:#f5f5f5;--dialog-muted:#b0b0b0;--dialog-primary:#0967f0;--dialog-primary-hover:#0059da;--dialog-secondary-hover:#424242;--dialog-danger-hover:#663737;--dialog-primary-ink:#fff;--dialog-secondary:#353535;--dialog-danger:#ff8580;--dialog-danger-bg:#542d2d;--dialog-backdrop:#0007;--dialog-shadow:0 16px 64px #0005}
+:root .standard-confirm{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;padding:32px;border:0;border-radius:var(--dialog-radius);background:var(--dialog-panel);color:var(--dialog-ink);font-family:inherit;text-align:center;box-shadow:var(--dialog-shadow)}
+:root .standard-confirm::backdrop{background:var(--dialog-backdrop);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+:root .standard-confirm .standard-dialog-title{display:block;margin:0;text-align:center;font-size:18px;line-height:1.5;font-weight:650;color:var(--dialog-ink)}
+:root .standard-confirm .standard-dialog-description{margin:14px 0 28px;font-size:16px;line-height:1.6;font-weight:400;color:var(--dialog-muted)}
+:root .standard-confirm .standard-dialog-actions{display:flex;flex-direction:column;gap:12px;margin:0;width:100%}
+:root .standard-confirm .standard-dialog-actions>button{box-sizing:border-box;display:flex;flex:none;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;height:auto;margin:0;padding:10px 20px;border:0;border-radius:999px;font:inherit;font-size:15px;line-height:24px;font-weight:600;background:var(--dialog-secondary);color:var(--dialog-ink);box-shadow:none;cursor:pointer;transition:transform .15s}
+:root .standard-confirm .standard-dialog-actions>button[data-action=primary]{background:var(--dialog-primary);color:var(--dialog-primary-ink)}
+:root .standard-confirm .standard-dialog-actions>button[data-action=danger]{background:var(--dialog-danger-bg);color:var(--dialog-danger)}
+:root .standard-confirm .standard-dialog-actions>button:disabled{opacity:.5;cursor:wait}
+:root .standard-confirm .standard-dialog-actions>button:focus-visible{outline:2px solid var(--blue,#0868ef);outline-offset:3px}
+html[data-focus-input=pointer] .standard-confirm .standard-dialog-actions>button:focus-visible{outline:none}
+:root .standard-confirm [role=alert]{color:var(--dialog-danger);font-size:15px;line-height:1.6}
+:root .standard-confirm:focus{outline:none}
+@media(hover:hover){:root .standard-confirm .standard-dialog-actions>button:hover:not(:disabled){background:var(--dialog-secondary-hover)}:root .standard-confirm .standard-dialog-actions>button[data-action=primary]:hover:not(:disabled){background:var(--dialog-primary-hover)}:root .standard-confirm .standard-dialog-actions>button[data-action=danger]:hover:not(:disabled){background:var(--dialog-danger-hover)}}
+:root .standard-confirm .standard-dialog-actions>button:active:not(:disabled){transform:scale(.985)}
+:root .standard-confirm .standard-dialog-actions>button[data-action=primary]:active:not(:disabled){background:var(--dialog-primary-hover)}
+:root[data-appearance] dialog:is(.account-dialog:not(.account-dropdown),.resource-detail-dialog,.page-media-editor,.blueprint-dialog,.chat-memory,.resource-filter-sheet,.side-drawer){background:var(--dialog-panel);color:var(--dialog-ink);border-color:transparent;box-shadow:var(--dialog-shadow)}
+:root[data-appearance] dialog:is(.account-dialog:not(.account-dropdown),.resource-detail-dialog,.page-media-editor,.blueprint-dialog,.chat-memory,.resource-filter-sheet,.side-drawer)::backdrop{background:var(--dialog-backdrop);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media(min-width:701px) and (min-height:501px){:root[data-appearance] dialog:is(.account-dialog:not(.account-dropdown),.resource-detail-dialog,.page-media-editor,.blueprint-dialog,.chat-memory){border-radius:var(--dialog-radius)}}
+:root .pie .pie-confirm{background:var(--dialog-backdrop);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+:root .pie .pie-confirm>.standard-confirm{position:relative;inset:auto;margin:16px;max-height:calc(100% - 32px)}
+:root[data-appearance] .pie .pie-confirm,:root[data-appearance] .pie .pie-confirm *{cursor:auto!important}
+:root[data-appearance] .pie .pie-confirm button{cursor:pointer!important}
+/* Harness owns its modal state, focus and actions; only adapt its existing panel. */
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:has(> [class^="_content_"] > [class^="_header_"]){border-radius:var(--dialog-radius);border:0;background:var(--dialog-panel);color:var(--dialog-ink);box-shadow:var(--dialog-shadow)}
+@media(prefers-reduced-motion:reduce){:root .standard-confirm,:root .standard-confirm .standard-dialog-actions>button{animation:none;transition:none;transform:none}}
+
+:root .pie-confirm>div.standard-confirm{animation:standard-dialog-enter .18s ease-out both}
+@keyframes standard-dialog-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){:root .pie-confirm>div.standard-confirm{animation:none}}
+
+:root .standard-confirm .standard-dialog-actions .chat-loader{box-sizing:border-box;flex:none;width:16px;height:16px;margin:0;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-right-color:currentColor;border-radius:50%}
+
+@media(min-width:701px) and (min-height:501px){
+ :root[data-appearance] .personal-image-viewer::backdrop{background:color-mix(in srgb,var(--dialog-panel) 84%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+ :root[data-appearance] .pie{background:color-mix(in srgb,var(--dialog-panel) 84%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+}
+
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:has(> [class^="_content_"] > [class^="_header_"]):not(:has(input,textarea,select,pre,table)){width:min(420px,calc(100vw - 32px));padding:32px;text-align:center}
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_content_"] > [class^="_header_"] h2{text-align:center;font-size:18px;line-height:1.5}
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"]{display:flex;flex-direction:column;gap:12px}
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button{width:100%;min-height:44px;border-radius:999px;font-size:15px;line-height:24px}
+
+:root[data-appearance] .side-drawer{--drawer-backdrop-color:var(--dialog-backdrop);--drawer-backdrop-filter:blur(4px)}
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button{border:0;padding:10px 20px;background:var(--dialog-secondary);color:var(--dialog-ink);font-weight:600;transition:none}
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button:last-child{background:var(--dialog-primary);color:var(--dialog-primary-ink)}
+html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button:is([class*="danger" i],[data-tone=danger],[data-variant=danger]){background:var(--dialog-danger-bg);color:var(--dialog-danger)}
+@media(hover:hover){
+ html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button:hover:not(:disabled){background:var(--dialog-secondary-hover)}
+ html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button:last-child:hover:not(:disabled){background:var(--dialog-primary-hover)}
+ html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button:is([class*="danger" i],[data-tone=danger],[data-variant=danger]):hover:not(:disabled){background:var(--dialog-danger-hover)}
+}
+
+/* Compact confirmations share one mobile geometry, including native text-only modals. */
+@media(max-width:700px){
+ :root .standard-confirm,
+ html[data-personal-chat-layout] [role=dialog][aria-modal=true]:has(> [class^="_content_"] > [class^="_header_"]):not(:has(input,textarea,select,pre,table)){width:min(360px,calc(100vw - 48px));max-height:calc(100dvh - 48px);padding:24px}
+ :root .standard-confirm .standard-dialog-description{margin:12px 0 24px;font-size:15px}
+ :root .standard-confirm .standard-dialog-actions,
+ html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"]{gap:10px}
+ :root .pie .pie-confirm>.standard-confirm{margin:24px;max-height:calc(100% - 48px)}
+}
+
+/* Paint the safe-area canvas too: iOS may expose it below the modal backdrop. */
+@media(max-width:700px){
+ :root{--dialog-canvas:#ddd;--dialog-backdrop:#0002;--dialog-shadow:0 12px 40px #00000014}
+ :root[data-appearance=dark]{--dialog-canvas:#161616;--dialog-backdrop:#0006;--dialog-shadow:0 12px 40px #0004}
+ html:has(dialog:modal:not(.account-page,.personal-image-viewer)),
+ html:has(dialog:modal:not(.account-page,.personal-image-viewer)) body{background-color:var(--dialog-canvas)!important}
+ /* Match account pages: cover the area exposed by native keyboard panning too. */
+ dialog::backdrop{position:fixed;inset:-100lvh 0;height:300lvh;min-height:300lvh}
+}
+
+/* Mobile capsule controls; desktop geometry is unchanged. */
+@media(max-width:700px){
+ :root{--dialog-radius:24px}
+ :root .standard-confirm .standard-dialog-actions>button,
+ html[data-personal-chat-layout] [role=dialog][aria-modal=true]:not(:has(input,textarea,select,pre,table)) > [class^="_footer_"] button{border-radius:999px;corner-shape:round;min-height:52px;padding:14px 20px;font-size:17px;line-height:24px}
+ :root[data-appearance] .account-login .account-field input{border-radius:999px;min-height:52px}
+ :root[data-appearance] .account-login :is(.account-primary,.account-secondary,.account-guest){border-radius:999px;min-height:52px;height:52px;font-size:17px}
+}
+
+dialog:is(.workbench-tool-editor,.standard-confirm,.resource-detail-dialog)[data-closing]{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ dialog:is(.workbench-tool-editor,.standard-confirm,.resource-detail-dialog)::backdrop{animation:dialog-shade-in .22s cubic-bezier(.2,.8,.25,1) both}
+ dialog:is(.workbench-tool-editor,.standard-confirm,.resource-detail-dialog)[data-closing]::backdrop{animation:dialog-shade-out .18s cubic-bezier(.32,0,.4,1) both}
+ @keyframes dialog-shade-in{from{opacity:0}}
+ @keyframes dialog-shade-out{from{opacity:var(--dialog-shade-from,1)}to{opacity:0}}
+}

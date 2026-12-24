@@ -1,0 +1,16 @@
+:has(>progress.transfer-fill){position:relative;isolation:isolate}
+body progress.transfer-fill{
+  position:absolute;inset:0;z-index:-1;display:block;appearance:none;pointer-events:none;
+  width:100%;height:100%;margin:0;padding:0;border:0;border-radius:inherit;overflow:hidden;
+  background:transparent;--fill:color-mix(in srgb,var(--blue,#2479ff) 19%,transparent)
+}
+body progress.transfer-fill::-webkit-progress-bar{background:transparent}
+body progress.transfer-fill::-webkit-progress-value{background:var(--fill);transition:width .22s linear}
+body progress.transfer-fill::-moz-progress-bar{background:var(--fill);transition:transform .22s linear}
+body progress.transfer-fill:indeterminate{background:linear-gradient(90deg,transparent,var(--fill),transparent) 100% 0/200% 100%;animation:transfer-sweep 1.5s ease-in-out infinite}
+@keyframes transfer-sweep{from{background-position:150% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){
+  body progress.transfer-fill:indeterminate{animation:none;background:var(--fill)}
+  body progress.transfer-fill::-webkit-progress-value{transition:none}
+  body progress.transfer-fill::-moz-progress-bar{transition:none}
+}

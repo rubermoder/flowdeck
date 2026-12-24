@@ -1,0 +1,27 @@
+[
+  {
+    "id": "local-host",
+    "name": "Local Server",
+    "type": "local",
+    "diskPath": "/"
+  },
+  {
+    "id": "home-nas",
+    "name": "Home NAS",
+    "type": "ssh-linux",
+    "host": "nas.example.lan",
+    "diskPath": "/volume1"
+  },
+  {
+    "id": "workstation",
+    "name": "Mac Studio",
+    "type": "ssh-macos",
+    "host": "mac.example.lan"
+  },
+  {
+    "id": "win-pc",
+    "name": "Desktop PC",
+    "type": "ssh-windows",
+    "host": "pc.example.lan"
+  }
+]

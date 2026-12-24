@@ -1,0 +1,160 @@
+:where(dialog,[role=dialog],[role=menu],[role=listbox]) :where(button,input,select,textarea){font-family:inherit;line-height:1.5}
+
+/* Keep press and movement feedback on shared controls, without delayed hover colors. */
+:root :is(dialog,[role=dialog]) :is(.btn,.text-button,.site-card,[role=tab],[role=option],.site-entry-arrow){
+  transition-property:transform,scale,translate,opacity;
+}
+
+/* Shared dialog chrome. Keep full-page navigation, embedded tools and confirmation actions independent. */
+dialog {
+  --field-fill:color-mix(in srgb,var(--ink) 4%,transparent);
+  --field-stroke:color-mix(in srgb,var(--ink) 13%,transparent);
+  --option-fill:color-mix(in srgb,var(--blue) 15%,transparent);
+}
+dialog:is(.account-dialog,.side-drawer,.resource-filter-sheet)>header,
+dialog.resource-detail-dialog .resource-dialog-toolbar {border-bottom:0}
+dialog.resource-filter-sheet>footer {border-top:0}
+
+:root dialog :is(.page-media-close,.resource-dialog-close,.blueprint-close,.side-drawer-close,.account-icon[aria-label="关闭"],header>button[aria-label="关闭"]){
+  cursor:pointer;
+  transition:scale .14s;
+}
+@media(hover:hover){
+  :root[data-appearance] dialog :is(.page-media-close,.resource-dialog-close,.blueprint-close,.side-drawer-close,.account-icon[aria-label="关闭"],header>button[aria-label="关闭"]):hover:enabled{
+    color:var(--blue);
+    background:color-mix(in srgb,var(--blue) 13%,transparent);
+  }
+}
+:root dialog :is(.page-media-close,.resource-dialog-close,.blueprint-close,.side-drawer-close,header>button[aria-label="关闭"]):enabled {
+  border-radius:50%;
+  &:active {scale:.92;background:color-mix(in srgb,var(--blue) 21%,transparent)}
+  &:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root dialog :is(.page-media-close,.resource-dialog-close,.blueprint-close,.side-drawer-close,header>button[aria-label="关闭"]):enabled{transition:none;scale:none}
+}
+
+/* Only standalone fields. Search bars, board composer, status pills and toggles own their surfaces. */
+/* Ordinary form surfaces only. Chat, search and board composers own their appearance. */
+dialog:is(.page-media-editor,.account-dialog,.side-drawer,.resource-filter-sheet):not(.chat-memory){
+  --form-bg:#fff;
+  --form-text:#202124;
+  --form-muted:#70747c;
+  --form-border:#d7d9de;
+  --form-hover:#a2a6ae;
+  --form-subtle:#f4f5f6;
+  --form-focus:#2469d8;
+  :root[data-appearance=dark] &{
+    --form-bg:#24262a;
+    --form-text:#f2f3f5;
+    --form-muted:#b2b6bf;
+    --form-border:#494d55;
+    --form-hover:#737985;
+    --form-subtle:#303338;
+    --form-focus:#92baff;
+  }
+  & :is(.account-field,label:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea,.desk-choice),.task-dates>h3):not(:where(.chat-memory *,.site-lock-code *,.desk-capture *,.desk-lanes *,.desk-check,.account-login *)){
+    font-size:13px;font-weight:500;color:var(--form-text)
+  }
+  & :is(input:where(:not([type]),[type=text],[type=email],[type=password],[type=url],[type=tel],[type=number],[type=date],[type=time],[type=datetime-local]),textarea,select,.desk-choice):not(:where(.chat-memory *,.site-lock-code *,.desk-capture *,.desk-lanes *,.account-nickname *,.hd-picker-search *,.search-field *,[data-site-search-input],[hidden])){
+    --field-focus:var(--form-focus);
+    box-sizing:border-box;min-width:0;
+    background-color:var(--form-bg);color:var(--form-text);
+    border:1px solid var(--form-border);border-radius:8px;
+    font-size:14px;font-weight:400;line-height:1.5;padding-inline-start:12px;
+    &:not(textarea){min-height:40px;padding-block:8px}
+    &::placeholder{color:var(--form-muted);opacity:1}
+    & :is(svg,[data-placeholder]){color:var(--form-muted)}
+    @media(hover:hover){&:enabled:hover:not(:focus,[aria-expanded=true]){border-color:var(--form-hover)}}
+    &:is(:focus,[aria-expanded=true]){border-color:var(--field-focus)}
+    &[aria-expanded=true] svg{color:var(--field-focus)}
+    &:is([aria-invalid=true],:user-invalid){border-color:#d94b4b}
+    &:disabled{background-color:var(--form-subtle);cursor:not-allowed;opacity:.6}
+    @media(max-width:700px),(pointer:coarse){
+      font-size:16px;
+      &:not(textarea){min-height:44px}
+    }
+  }
+}
+dialog.page-media-editor select:not(.desk-lanes *){
+  cursor:pointer;
+  padding-inline-end:34px;
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 48%,currentColor 50% 68%,transparent 70%),linear-gradient(-45deg,transparent 48%,currentColor 50% 68%,transparent 70%);
+  background-position:right 18px center,right 13px center;
+  background-size:6px 7px;
+  background-repeat:no-repeat;
+  @media(forced-colors:active){appearance:auto;background-image:none}
+}
+dialog.page-media-editor input:is([type=date],[type=time],[type=datetime-local])::-webkit-calendar-picker-indicator{
+  cursor:pointer;opacity:.7;width:17px;height:17px
+}
+:root[data-appearance=dark] dialog.page-media-editor :is(input[type=date],input[type=time],input[type=datetime-local],select){
+  color-scheme:dark
+}
+
+/* Mounted under the owning dialog so floating choices escape its scrolling fieldset. */
+dialog.page-media-editor label .desk-choice,.desk-compact-choice{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;
+}
+dialog.page-media-editor label .desk-choice{
+  width:100%;padding:9px 12px;text-align:left;font-family:inherit;background:var(--form-bg);color:var(--form-text)
+}
+.desk-choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-choice svg{flex:none;color:var(--muted)}
+.desk-choice[aria-expanded=true] svg{color:var(--blue)}
+dialog.page-media-editor .desk-field-popup{
+  position:fixed;inset:auto;margin:0;padding:6px;max-width:calc(100vw - 16px);max-height:min(420px,100dvh - 16px);
+  box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  color:var(--form-text);background:var(--dialog-panel);border:1px solid var(--form-border);
+  border-radius:12px;box-shadow:0 8px 24px #11182714,0 2px 5px #1118270a;font-size:14px;line-height:1.5;font-weight:400;
+}
+.desk-field-popup [role=option],.desk-field-popup button,.desk-field-popup [role=gridcell]>div{
+  display:flex;align-items:center;justify-content:center;min-height:34px;border:0;border-radius:10px;
+  background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:14px;font-weight:500;
+}
+.desk-field-popup [role=option]{border-radius:6px;font-weight:400;padding:7px 10px;justify-content:space-between;gap:10px;overflow-wrap:anywhere;box-sizing:border-box}
+.desk-field-popup [role=option] svg{flex:none;color:var(--form-focus)}
+.desk-field-popup :is([role=option],button,[role=gridcell]>div):hover{background:var(--form-subtle)}
+.desk-field-popup [role=option][aria-selected=true]{background:color-mix(in srgb,var(--form-focus) 9%,transparent);color:var(--form-text);font-weight:500}
+.desk-field-popup :is([data-focus-visible],:focus-visible){outline:2px solid var(--blue);outline-offset:-2px}
+.desk-field-popup .desk-month-nav,.desk-date-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px}
+.desk-month-nav h2{margin:0;font-size:15px}
+.desk-field-popup button{padding:0 10px;color:var(--blue)}
+.desk-field-popup table{width:100%;border-spacing:3px;table-layout:fixed}
+.desk-field-popup :is(td,th){padding:0;text-align:center}
+.desk-field-popup th{font-size:12px;color:var(--muted);font-weight:500}
+.desk-field-popup [data-outside-month]{visibility:hidden}
+.desk-field-popup [data-today]{box-shadow:inset 0 0 0 1px var(--blue)}
+.desk-field-popup [role=gridcell][aria-selected=true]>div,.desk-field-popup .desk-date-actions button:last-child{color:white;background:#165dc6}
+.desk-field-popup .desk-date-actions button:last-child:enabled:hover{background:#104da8}
+.desk-date-actions button:disabled{opacity:.5}
+.desk-date-actions [role=group]{display:flex;align-items:center;padding:4px 8px;background:var(--field-fill);border-radius:10px;font-variant-numeric:tabular-nums}
+.desk-date-actions [role=spinbutton]{padding:2px 6px;border-radius:6px;cursor:text;font-size:16px}
+.desk-date-actions [role=spinbutton]:focus{background:var(--blue);color:white;outline:none}
+@media(pointer:coarse){.desk-field-popup [role=option],.desk-field-popup button,.desk-field-popup [role=gridcell]>div{min-height:40px}}
+
+/* Paint one stroke inside the existing bounds. Compound fields own their focus. */
+:root{--field-focus:#476c9c}
+:root[data-appearance=dark]{--field-focus:#96bced}
+:root{--field-focus-size:1px}
+:root body :is(input:where(:not([type]),[type=text],[type=search],[type=email],[type=password],[type=url],[type=tel],[type=number],[type=date],[type=time],[type=datetime-local]),textarea,select,.desk-choice):focus:not(:where(.desk-capture *,.account-nickname *,.hd-picker-search *,.site-lock-code *,[data-site-search-input])){
+  --field-line:var(--field-focus);
+  border-color:var(--field-line);
+  caret-color:var(--field-line);
+  box-shadow:none;
+  outline:none;
+  &:is(:focus-visible, .desk-widget textarea){outline:var(--field-focus-size,1px) solid var(--field-line)}
+  outline-offset:calc(-1 * var(--field-focus-size,1px));
+  &:is([aria-invalid=true],:user-invalid){--field-line:#d94b4b}
+  @media(forced-colors:active){outline:2px solid Highlight}
+}
+:root :is(.account-nickname,.hd-picker-search,.desk-capture):has(:is(input,textarea):focus){
+  border-color:var(--field-focus);
+  outline:none;
+  &:is(:focus-visible, .desk-capture){outline:var(--field-focus-size,1px) solid var(--field-focus)}
+  outline-offset:calc(-1 * var(--field-focus-size,1px));
+  box-shadow:none;
+}
+:root :is(.account-nickname,.hd-picker-search,.desk-capture) :is(input,textarea):focus{outline:none;box-shadow:none}
+@media(forced-colors:active){:root{--field-focus:Highlight;--field-focus-size:2px}}

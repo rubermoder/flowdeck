@@ -1,0 +1,17 @@
+.pending-status {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  grid-column:1/-1; min-height:80px; margin:0; text-align:center;
+  font-size:14px; line-height:1.5; color:var(--muted,inherit);
+}
+.pending-status[data-desk-pending]{min-height:100svh}
+.pending-status.workbench-office-status{inset:0}
+.pending-status.workbench-message-thread-more,.desk-field-popup .pending-status{min-height:44px}
+.pending-status::before {
+  content:""; box-sizing:border-box; flex:none; width:18px; height:18px;
+  border:2px solid color-mix(in srgb,currentColor 22%,transparent);
+  border-top-color:currentColor; border-radius:50%;
+}
+@media(prefers-reduced-motion:no-preference){
+  .pending-status::before{animation:pending-spin .85s linear infinite}
+}
+@keyframes pending-spin{to{transform:rotate(1turn)}}

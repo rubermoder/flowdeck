@@ -1,0 +1,15 @@
+{
+  "name": "FlowDeck",
+  "short_name": "FlowDeck",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#183651",
+  "theme_color": "#183651",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

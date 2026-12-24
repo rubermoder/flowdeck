@@ -1,0 +1,15 @@
+@media(max-width:1050px){
+ :root .header-dropdown-panel{position:absolute;left:0;right:0;top:100%;width:auto;margin:0;display:grid;gap:0;padding:12px 24px 18px;border:0;border-radius:0 0 24px 24px;background:var(--page-top-bg);box-shadow:0 20px 25px #163c6210;visibility:hidden;pointer-events:none;clip-path:inset(0 0 100%);transition:clip-path .32s var(--ease),visibility 0s .32s}
+ :root .header-dropdown-panel.is-open{visibility:visible;pointer-events:auto;clip-path:inset(0);transition-delay:0s}
+ :root .site-header:has(.header-dropdown-panel.is-open) .header-dropdown-panel:not(.is-open){visibility:hidden;transition:none}
+ :root .appearance-control{position:static}
+ :root .site-header .header-dropdown-panel{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+ :root .header-dropdown-panel>:is(a,button){min-height:52px;padding:0 12px;gap:14px;border-radius:12px;transition:none}
+ :root .appearance-options.header-dropdown-panel button{font-size:16px}
+ :root .header-dropdown-panel>:is(a,button):active:not([aria-current]):not([aria-pressed=true]){background:var(--action-hover-bg)}
+ :root .header-dropdown-panel>:is(a[aria-current],button[aria-pressed=true]){background:var(--action-selected-bg);color:var(--blue)}
+ :root .appearance-control:has(.appearance-options.is-open)>.site-menu-backdrop{pointer-events:auto;clip-path:inset(0)}
+}
+@media(max-width:1050px) and (prefers-reduced-motion:reduce){:root .header-dropdown-panel,:root .header-dropdown-panel>:is(a,button){transition:none}}
+
+@media(max-width:1050px) and (hover:hover) and (pointer:fine){:root .header-dropdown-panel>:is(a,button):hover:not([aria-current]):not([aria-pressed=true]){background:var(--action-hover-bg)}}

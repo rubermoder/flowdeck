@@ -1,0 +1,4 @@
+{
+  "photos": { "url": "http://{host}:8080", "name": "Photos", "group": "Media" },
+  "internal-worker": { "exclude": true }
+}
