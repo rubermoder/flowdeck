@@ -227,11 +227,11 @@ npm run dev
 | --- | --- |
 | `DESKFLOW_LAN_HOST` | 填 NAS 的主机名或 IP，不带协议和端口，例如 `nas.example.org`。只为该主机抓取图标，不跟随跳转或跨站图标链接。带查询参数的地址跳过。 |
 | `DESKFLOW_DOCKER_SOCKET` | 容器内受限代理的 Unix socket 路径，配合上面的主机名开启「工作台设置 → 应用导入」。 |
-| `DESKFLOW_HD_ICONS_URL` | 自建 HD-Icons 服务根地址，例如 `https://icons.example.org`。在编辑书签时点「图标库」，书签标题作为默认搜索词发给该服务。 |
+| `DESKFLOW_HD_ICONS_URL` | 自建 HD-Icons 服务根地址，例如 `http://192.168.5.19:50560`。编辑书签时可点「图标库」挑选；应用扫描或站点抓不到图标时，按容器名 / 镜像名 / 应用名自动检索图标库并下载到本地缓存作为兜底。 |
 
 仅允许代理读取运行中的容器清单（`GET /containers/json?all=0`）。请使用受限代理，[Docker 守护进程权限很高](https://docs.docker.com/engine/security/)，直接挂载原始 socket 并标为只读也不能限制 API 方法。只给可信用户开放工作台。
 
-导入前可勾选应用，已有网址自动跳过。将仓库里的 `docker-apps-overrides.json` 示例复制到数据目录并按容器名修改，重新扫描即可生效。用 `url` 指定地址、`name` 指定名称、`group` 放进当前页的文件夹、`exclude` 排除容器。只有被选中的条目在保存时尝试抓取图标。分页菜单的「刷新图标」仅更新目标页，可能替换自定义图标。
+导入前可勾选应用，已有网址自动跳过。配置 `DESKFLOW_HD_ICONS_URL` 后，站点没有 favicon 或图标抓取失败时会自动联动 HD-Icons 按名称匹配并持久化到本地；匹配不到才退回字母占位。将仓库里的 `docker-apps-overrides.json` 示例复制到数据目录并按容器名修改，重新扫描即可生效。用 `url` 指定地址、`name` 指定名称、`group` 放进当前页的文件夹、`exclude` 排除容器。只有被选中的条目在保存时尝试抓取图标。分页菜单的「刷新图标」仅更新目标页，可能替换自定义图标。
 
 ![应用导入预览，演示数据](docs/screenshots/nas-import.png)
 ![删除前逐项核对书签](docs/screenshots/batch-delete.png)

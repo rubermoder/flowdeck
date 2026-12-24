@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { detectIconExt, storeBookmarkIcon, extractHtmlIcons } from './preferences.mjs';
+import { hdIconsEnabled, pickHdIcon } from './hd-icons.mjs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 
@@ -139,13 +140,23 @@ async function collectIcons(targets, dir) {
   const results = [];
   for (let i = 0; i < targets.length; i += 4) {
     await Promise.all(targets.slice(i, i + 4).map(async t => {
-      results.push({url:t.original, icon:await grabIcon(t.url,dir)});
+      results.push({url:t.original, icon:await grabIcon(t.url, dir, t.hints || [])});
     }));
   }
   return results;
 }
 
-async function grabIcon(url, dir) {
+// 站点/容器图标抓取失败时，联动 HD-Icons 图标库按名称兜底并本地持久化。
+async function hdIconFallback(hints, dir) {
+  if (!hdIconsEnabled) return null;
+  try {
+    const picked = await pickHdIcon(hints, { detectExt: iconExt });
+    if (!picked) return null;
+    return await storeBookmarkIcon(dir, picked.buf, picked.ext);
+  } catch { return null; }
+}
+
+async function grabIcon(url, dir, hints = []) {
   try {
     const deadline=Date.now()+4500;
     const candidates = [];
@@ -166,7 +177,7 @@ async function grabIcon(url, dir) {
       if (ext) return await storeBookmarkIcon(dir, res.buf, ext);
     }
   } catch {}
-  return null;
+  return await hdIconFallback(hints, dir);
 }
 
 function appFromContainer(c, host, ov = {}, opts = {}) {
@@ -223,7 +234,14 @@ export async function handleRefreshIcons(req, res, { reply, dir, readJson }) {
     const body = await readJson(req, 64 * 1024);
     const urls = Array.isArray(body?.urls) ? body.urls.filter(u => typeof u === 'string').slice(0, 60) : [];
     if (!urls.length) return reply(res, 400, { error: '没有需要刷新的图标。' });
-    const targets = urls.map(u => ({ original: u, url: isLanTarget(u) })).filter(x => x.url);
+    const extra = body?.hints && typeof body.hints === 'object' ? body.hints : {};
+    const targets = urls.map(u => {
+      const url = isLanTarget(u);
+      if (!url) return null;
+      const meta = extra[u] || {};
+      const hints = [meta.name, meta.container, meta.image, u].filter(Boolean);
+      return { original: u, url, hints };
+    }).filter(Boolean);
     const results = await collectIcons(targets, dir);
     return reply(res, 200, { icons: results });
   } catch (e) {
@@ -353,7 +371,10 @@ export async function handleDockerApps(req, res, { reply, dir }) {
   }
   disambiguateApps(apps);
   apps.sort((a, b) => (a.host + a.name).localeCompare(b.host + b.name));
-  const results = await collectIcons(apps.map(a => ({ original: a.url, url: a.url })), dir);
+  const results = await collectIcons(apps.map(a => ({
+    original: a.url, url: a.url,
+    hints: [a.container, a.image, a.name, a.url],
+  })), dir);
   const icons = new Map(results.map(r => [r.url, r.icon]));
   return reply(res, 200, { apps: apps.map(a => ({ ...a, icon: icons.get(a.url) || null })),
     count: apps.length, ...(warnings.length ? { warnings } : {}) });

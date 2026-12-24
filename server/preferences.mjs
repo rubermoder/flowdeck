@@ -10,6 +10,7 @@ import { handleCalendar } from './calendar.mjs';
 import { deviceSummary } from './device-health.mjs';
 import { serviceSummary } from './service-health.mjs';
 import { publishWorkbenchMessage, reminderMessage, streamPrivateMedia } from './messages.mjs';
+import { hdIconsEnabled, pickHdIcon } from './hd-icons.mjs';
 
 const types = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };
 const iconTypes = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', ico: 'image/x-icon', svg: 'image/svg+xml' };
@@ -174,8 +175,9 @@ export function detectIconExt(buf, limit = 256 * 1024) {
   if (checkType(buf, 'jpg')) return 'jpg';
   if (checkType(buf, 'webp')) return 'webp';
   if (buf[0] === 0 && buf[1] === 0 && buf[2] === 1 && buf[3] === 0 && buf.length >= 22) return 'ico';
-  const head = buf.subarray(0, Math.min(buf.length, 512)).toString('utf8').trimStart();
-  if (/^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(head)) {
+  const head = buf.subarray(0, Math.min(buf.length, 1024)).toString('utf8').trimStart()
+    .replace(/^(?:<\?xml[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*)+/, '');
+  if (/^<svg[\s>]/i.test(head)) {
     const text = buf.toString('utf8');
     if (!/<script\b/i.test(text) && text.includes('</svg>')) return 'svg';
   }
@@ -286,6 +288,15 @@ async function fetchSiteIcon(pageUrl) {
     if (!res) continue;
     const ext = detectIconExt(res.buf);
     if (ext) return { buf: res.buf, ext };
+  }
+  // 站点没有可用 favicon 时，联动 HD-Icons 图标库做精确/前缀匹配兜底。
+  if (hdIconsEnabled) {
+    try {
+      const hint = page && /html/i.test(page.contentType)
+        ? /<title[^>]*>([^<]{1,120})<\/title>/i.exec(page.buf.toString('utf8'))?.[1] : '';
+      const picked = await pickHdIcon([hint, pageUrl], { detectExt: detectIconExt, minScore: 75 });
+      if (picked) return { buf: picked.buf, ext: picked.ext };
+    } catch {}
   }
   return null;
 }
