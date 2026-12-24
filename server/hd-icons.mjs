@@ -1,7 +1,11 @@
-// HD-Icons 内网图标库兜底：站点/容器抓不到图标时，按名称匹配本地图标库并持久化。
-// 所有请求严格限制在 DESKFLOW_HD_ICONS_URL 指定主机内，避免被当作任意 URL 代理。
+// 内网图标库兜底：站点/容器抓不到图标时，依次匹配 HD-Icons 与 Dockter 本地图标库并持久化。
+// 所有请求严格限制在已配置的两个内网图标服务 origin 内，避免被当作任意 URL 代理。
 const HD_ICONS_URL = (process.env.DESKFLOW_HD_ICONS_URL || '').trim().replace(/\/+$/, '');
-export const hdIconsEnabled = Boolean(HD_ICONS_URL);
+const DOCKTER_ICONS_URL = (process.env.DESKFLOW_DOCKTER_ICONS_URL || '').trim().replace(/\/+$/, '');
+export const hdIconsEnabled = Boolean(HD_ICONS_URL || DOCKTER_ICONS_URL);
+const ALLOWED_ORIGINS = new Set([HD_ICONS_URL, DOCKTER_ICONS_URL].filter(Boolean).map(v => {
+  try { return new URL(v).origin; } catch { return null; }
+}).filter(Boolean));
 
 const MAX_BYTES = 1024 * 1024;
 const CACHE_TTL = 10 * 60 * 1000;
@@ -21,6 +25,9 @@ export function validHdIconItem(type, name) {
 export function hdIconUrl(type, name) {
   const folder = type === 'upload' ? 'upload' : 'HD-Icons/' + type;
   return `${HD_ICONS_URL}/icons/${folder}/${encodeURIComponent(name)}`;
+}
+function dockterIconUrl(name) {
+  return `${DOCKTER_ICONS_URL}/api/v1/icons/local/${encodeURIComponent(name)}`;
 }
 
 async function fetchBytes(url, maxBytes = MAX_BYTES, timeoutMs = 3000) {
@@ -62,12 +69,12 @@ function allowedIconUrl(raw) {
   let u;
   try { u = new URL(raw); } catch { return null; }
   if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password) return null;
-  const base = new URL(HD_ICONS_URL);
-  return u.origin === base.origin ? u.href : null;
+  return ALLOWED_ORIGINS.has(u.origin) ? u.href : null;
 }
 
 async function searchHdIcons(keyword) {
-  const key = keyword.toLowerCase();
+  if (!HD_ICONS_URL) return [];
+  const key = 'hd:' + keyword.toLowerCase();
   const cached = searchCache.get(key);
   if (cached && Date.now() - cached.at < CACHE_TTL) return cached.items;
   let items = [];
@@ -81,6 +88,21 @@ async function searchHdIcons(keyword) {
   } catch { items = []; }
   searchCache.set(key, { at: Date.now(), items });
   return items;
+}
+
+// Dockter 本地图标库：自制图标按语义文件名暴露在 /api/v1/icons/local/<name>（公开只读，无需凭据）。
+// 按关键词直接探测 <keyword>.svg/.png/.webp/.ico，命中即止。
+async function fetchDockterIcon(keyword, detectExt) {
+  if (!DOCKTER_ICONS_URL) return null;
+  for (const ext of ['svg', 'png', 'webp', 'ico']) {
+    const name = `${keyword}.${ext}`;
+    if (!validHdIconItem('dockter', name)) continue;
+    const file = await fetchBytes(dockterIconUrl(name), MAX_BYTES, 2500);
+    if (!file) continue;
+    const realExt = detectExt(file.buf);
+    if (realExt) return { buf: file.buf, ext: realExt, item: { type: 'dockter', name }, score: 114 };
+  }
+  return null;
 }
 
 function normalizeToken(raw) {
@@ -131,7 +153,7 @@ function scoreItem(item, keyword, priority) {
   else if (stem.startsWith(kw + '-') || stem.startsWith(kw)) score = 82;
   else if (stem.includes(kw)) score = 55;
   else return 0;
-  score += item.type === 'svg' ? 6 : item.type === 'border-radius' ? 4 : 2;
+  score += item.type === 'svg' ? 6 : item.type === 'border-radius' || item.type === 'dockter' ? 4 : 2;
   score += Math.max(0, 10 - priority * 2);
   return score;
 }
@@ -142,14 +164,14 @@ export async function pickHdIcon(hints, { detectExt, minScore = 50, maxFetch = 3
   const keywords = iconKeywords(hints);
   if (!keywords.length) return null;
   const ranked = new Map();
+  const consider = (item, keyword, priority) => {
+    const score = scoreItem(item, keyword, priority);
+    if (!score || score < minScore) return;
+    const key = `${item.type}/${item.name}`;
+    if (!ranked.has(key) || ranked.get(key).score < score) ranked.set(key, { item, score });
+  };
   for (let i = 0; i < Math.min(keywords.length, 4); i++) {
-    const rows = await searchHdIcons(keywords[i]);
-    for (const item of rows) {
-      const score = scoreItem(item, keywords[i], i);
-      if (!score || score < minScore) continue;
-      const key = `${item.type}/${item.name}`;
-      if (!ranked.has(key) || ranked.get(key).score < score) ranked.set(key, { item, score });
-    }
+    for (const item of await searchHdIcons(keywords[i])) consider(item, keywords[i], i);
   }
   const candidates = [...ranked.values()].sort((a, b) => b.score - a.score).slice(0, maxFetch);
   for (const { item, score } of candidates) {
@@ -157,6 +179,11 @@ export async function pickHdIcon(hints, { detectExt, minScore = 50, maxFetch = 3
     if (!file) continue;
     const ext = detectExt(file.buf);
     if (ext) return { buf: file.buf, ext, item, score };
+  }
+  // 二级兜底：HD-Icons 未命中时，尝试 Dockter 本地图标库里的自制语义图标。
+  for (const keyword of keywords.slice(0, 4)) {
+    const hit = await fetchDockterIcon(keyword, detectExt);
+    if (hit) return hit;
   }
   return null;
 }
