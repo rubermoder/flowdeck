@@ -250,12 +250,12 @@ function FolderIcons({items,folderSize,onCaptureIcon}:{items:Tool[];folderSize?:
   </span>;
 }
 
-function ToolCardContent({tool,recent,items,folderSize,onCaptureIcon,host}:{tool:Tool;recent:boolean;items?:Tool[];folderSize?:string;onCaptureIcon?:(toolId:string,png:string)=>void;host?:string}){
+function ToolCardContent({tool,items,folderSize,onCaptureIcon,host}:{tool:Tool;items?:Tool[];folderSize?:string;onCaptureIcon?:(toolId:string,png:string)=>void;host?:string}){
   const device=tool.device&&(tool.device);
   const autoUrl=tool.revision==='bookmark'&&URL.canParse(tool.url)&&tool.description===new URL(tool.url).hostname;
   return <>
     <span className="workbench-drag-icon" data-nas-host={host&&!items?host:undefined}>{items?<FolderIcons items={items} folderSize={folderSize} onCaptureIcon={onCaptureIcon}/>:<ToolIcon key={tool.icon} src={tool.icon} title={tool.title} bookmarkUrl={tool.revision==='bookmark'?tool.url:undefined} onCaptureIcon={tool.revision==='bookmark'&&onCaptureIcon?png=>onCaptureIcon(tool.id,png):undefined}/>}</span>
-    <strong>{tool.title}{recent&&<span className="workbench-recent">上次打开</span>}</strong>
+    <strong>{tool.title}</strong>
     <p data-auto-url={autoUrl||undefined}>{device&&!tool.description?.includes(device)&&!tool.title.includes(device)&&<span aria-hidden="true" className="desk-device" data-label={device}/>}{tool.description}</p>
   </>;
 }
@@ -1209,7 +1209,7 @@ function WorkbenchDirectory({openingSeed,view,tools:shared,groups,save,saveGroup
           data-yield={preview?.target?.card===tool.id&&!preview.target.center&&!merge?(preview.target.before?'right':'left'):undefined}
           data-insert={!preview?.target?.slot && preview?.target?.card === tool.id ? preview.target.before ? 'before' : 'after' : undefined}
           aria-keyshortcuts={inside?undefined:"Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"}>
-          <ToolCardContent tool={tool} recent={recent===tool.id} items={folder?contents(folder):undefined} folderSize={folderSize} onCaptureIcon={captureBookmarkIcon} host={host}/>
+          <ToolCardContent tool={tool} items={folder?contents(folder):undefined} folderSize={folderSize} onCaptureIcon={captureBookmarkIcon} host={host}/>
           {!folder&&serviceStatus(tool.id)}
         </a>;
         };
@@ -1241,7 +1241,7 @@ function WorkbenchDirectory({openingSeed,view,tools:shared,groups,save,saveGroup
               }}><Pencil size={16}/>编辑</button>;
               if(folder)return <FolderCard cellWidth={cellWidth} position={position} capacity={capacity} size={sizes[tool.id]||'1x1'} resize={resize}
                 groupNames={groupNames}
-                renderPreview={t=><ToolCardContent tool={t} recent={recent===t.id}/>}
+                renderPreview={t=><ToolCardContent tool={t}/>}
                 renderItem={t=>
                 <WorkbenchToolActions tool={t} groups={groups} currentGroup={name} extra={<>
                   <button type="button" onClick={e=>{
@@ -1340,7 +1340,7 @@ function WorkbenchDirectory({openingSeed,view,tools:shared,groups,save,saveGroup
         style={{...cardGlass,left:preview.x+lift.dx,top:preview.y+lift.dy,width:lift.width,height:lift.height,
           '--desk-icon':wallpaper.prefs.iconSize+'px'} as React.CSSProperties}>
         {liftedWidget&&LiftedIcon?<><span className="workbench-drag-icon"><LiftedIcon size={24}/></span>
-          <strong>{liftedWidget.kind}</strong><p>松开放置</p></>:<ToolCardContent tool={liftedTool} recent={recent===liftedTool.id} items={foldersById.has(liftedTool.id)?contents(foldersById.get(liftedTool.id)!):undefined} folderSize={foldersById.has(liftedTool.id)?sizeFor(liftedTool.id):undefined}/>}
+          <strong>{liftedWidget.kind}</strong><p>松开放置</p></>:<ToolCardContent tool={liftedTool} items={foldersById.has(liftedTool.id)?contents(foldersById.get(liftedTool.id)!):undefined} folderSize={foldersById.has(liftedTool.id)?sizeFor(liftedTool.id):undefined}/>}
       </div>,document.body
     ) : <div aria-hidden="true" className="workbench-group-preview" style={{left:preview.x,top:preview.y}}>{preview.item.label}</div>)}
     <div ref={groupMenu} popover="manual" className="workbench-tool-menu" role="group"

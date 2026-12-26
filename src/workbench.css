@@ -158,7 +158,16 @@
 @media(max-width:600px){.workbench-tool-icon{width:28px;height:28px}}
 
 
-.workbench-card .workbench-recent{font-size:11px;font-weight:500;color:var(--blue);margin-left:6px;white-space:nowrap}
+/* 最近打开的卡片：以柔和描边代替「上次打开」文字提示，避开拖拽/选中/聚焦态 */
+.workbench-directory .workbench-card[data-recent]:not([data-merge]):not([data-drag-source]):not([data-picked]):not(:focus-visible){
+  outline:2px solid color-mix(in srgb,var(--blue) 78%,#ffffff);
+  outline-offset:-2px;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent);
+}
+.workbench-directory[data-light=true] .workbench-card[data-recent]:not([data-merge]):not([data-drag-source]):not([data-picked]):not(:focus-visible){
+  outline-color:color-mix(in srgb,var(--blue) 88%,#0b2b55);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent);
+}
 
 /* Only an authorized directory owns the wallpaper. The header and wallpaper share a single surface. */
 @media(min-width:701px) and (pointer:fine){
@@ -477,7 +486,7 @@ body:has(.desk-pages[data-choosing=true],.workbench-directory[data-selecting]) :
  --card-shell-shadow:inset 0 0 0 1px #ffffff69,0 2px 5px #12243b09,0 6px 18px #12243b09
 }
 .workbench-page .workbench-card strong,:is(.workbench-drag-preview,.desk-settling) strong{color:inherit}
-.workbench-page .workbench-card p,:is(.workbench-drag-preview,.desk-settling) p,.workbench-card strong .workbench-recent{color:inherit}
+.workbench-page .workbench-card p,:is(.workbench-drag-preview,.desk-settling) p{color:inherit}
 .workbench-directory .workbench-card:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(hover:hover) and (pointer:fine){
  :root[data-appearance] .workbench-directory[data-hover=true][data-dragging=false] .workbench-card.site-card:hover{
