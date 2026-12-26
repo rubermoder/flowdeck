@@ -187,7 +187,8 @@ function appFromContainer(c, host, ov = {}, opts = {}) {
   const image = c.Image || '';
   let url = ov.url ? String(ov.url).replace(/\{host\}/g, host || HOST || '127.0.0.1') : '';
   if (!url) url = labels['homepage.href'] || labels['homarr.href'] || labels['deskflow.href'] || '';
-  const ports = (c.Ports || []).filter(p => p.PublicPort && p.Type === 'tcp' && p.IP !== '::1' && p.IP !== '127.0.0.1');
+  const ports = (c.Ports || []).filter(p => p.PublicPort && p.Type === 'tcp' && p.IP !== '::1' && p.IP !== '127.0.0.1')
+    .sort((a, b) => a.PrivatePort - b.PrivatePort || a.PublicPort - b.PublicPort);
   if (!url && ports.length) {
     const prefer = [80, 443, 3000, 3800, 5000, 8000, 8080, 8096];
     const httpPort = ports.find(p => prefer.includes(p.PrivatePort)) || ports[0];
