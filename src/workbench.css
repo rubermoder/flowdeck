@@ -542,7 +542,7 @@ body:has(.desk-pages[data-choosing=true],.workbench-directory[data-selecting]) :
 .workbench-directory[data-description=false] .workbench-card p{display:none}
 .workbench-directory[data-hide-bookmark-url=true] .workbench-card p[data-auto-url=true]{display:none}
 .workbench-directory[data-hide-bookmark-url=true] .workbench-card:has(p[data-auto-url=true]) strong{
-  grid-row:1 / span 2;align-self:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  grid-row:1 / span 2;align-self:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;
 }
 .workbench-directory[data-dragging=true] .workbench-grid .workbench-card{pointer-events:none;transition:translate .2s ease,opacity .16s,box-shadow .15s}
 .workbench-directory .workbench-card[data-merge]{outline:2px solid #92ceff;outline-offset:2px;scale:1.025}
