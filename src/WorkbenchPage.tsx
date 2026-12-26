@@ -254,7 +254,7 @@ function ToolCardContent({tool,recent,items,folderSize,onCaptureIcon,host}:{tool
   const device=tool.device&&(tool.device);
   const autoUrl=tool.revision==='bookmark'&&URL.canParse(tool.url)&&tool.description===new URL(tool.url).hostname;
   return <>
-    <span className="workbench-drag-icon" data-nas-host={host&&!items?host:undefined}>{items?<FolderIcons items={items} folderSize={folderSize} onCaptureIcon={onCaptureIcon}/>:<ToolIcon key={tool.icon} src={tool.icon} title={tool.title} bookmarkUrl={tool.revision==='bookmark'?tool.url:undefined} onCaptureIcon={tool.revision==='bookmark'&&onCaptureIcon?png=>onCaptureIcon(tool.id,png):undefined}/>}{host&&!items&&<span className="desk-nas-host-dot" title={'来自 '+host} aria-label={'来自 '+host}/>}</span>
+    <span className="workbench-drag-icon" data-nas-host={host&&!items?host:undefined}>{items?<FolderIcons items={items} folderSize={folderSize} onCaptureIcon={onCaptureIcon}/>:<ToolIcon key={tool.icon} src={tool.icon} title={tool.title} bookmarkUrl={tool.revision==='bookmark'?tool.url:undefined} onCaptureIcon={tool.revision==='bookmark'&&onCaptureIcon?png=>onCaptureIcon(tool.id,png):undefined}/>}</span>
     <strong>{tool.title}{recent&&<span className="workbench-recent">上次打开</span>}</strong>
     <p data-auto-url={autoUrl||undefined}>{device&&!tool.description?.includes(device)&&!tool.title.includes(device)&&<span aria-hidden="true" className="desk-device" data-label={device}/>}{tool.description}</p>
   </>;
